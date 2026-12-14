@@ -38,4 +38,4 @@ Sincroniza la app web con Android usando `npm run android:sync`. Para generar el
 npm run android:aab
 ```
 
-No se incluye una llave de firma en el repositorio.
+Para generar los tres archivos en `artifacts/` en un solo paso, usa `npm run android:artifacts`. No se incluye una llave de firma en el repositorio. Conserva `android/app/convertifacil-upload.jks` y `android/keystore.properties` en un respaldo seguro: los necesitarás para publicar actualizaciones firmadas con esta misma identidad.
