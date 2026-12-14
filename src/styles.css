@@ -2,3 +2,4 @@
 @media(min-width:700px){.main-content{padding-top:40px}.intro{padding-top:15px}.converter-card{padding:24px}.quick-grid{grid-template-columns:repeat(4,1fr)}.topbar{padding-left:max(30px,calc((100vw - 710px)/2));padding-right:max(30px,calc((100vw - 710px)/2))}}
 @media(max-width:380px){.main-content{padding-left:15px;padding-right:15px}.converter-card{padding:15px}.unit-select select{max-width:175px}.button{padding:0 10px;font-size:10px}.action-share{padding:0}}
 .rate-input-wrap{display:grid;gap:2px;flex:1}.rate-input-wrap small{font-size:9px;color:#849087}.rate-row label{flex:initial}
+.whatsapp-share{color:#168b4a;border-color:#dcefe3;background:#f4fbf6}

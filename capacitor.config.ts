@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: 'mx.convertifacil.app',
   appName: 'ConvertiFácil',
   webDir: 'dist',
-  android: { backgroundColor: '#f6f7f4' },
+  android: { backgroundColor: '#235b40' },
 }
 
 export default config

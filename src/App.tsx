@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeftRight, Calculator, Check, ChevronDown, CircleHelp, Clock3, Copy, Heart, History, Percent, Ruler, Settings2, Share2, Sparkles, Wallet } from 'lucide-react'
+import { ArrowLeftRight, Calculator, Check, ChevronDown, CircleHelp, Clock3, Copy, Heart, History, MessageCircle, Percent, Ruler, Settings2, Sparkles, Wallet } from 'lucide-react'
 
 type Unit = { id: string; name: string; short: string; factor?: number; offset?: number }
 type Category = { id: string; name: string; icon: typeof Ruler; units: Unit[]; special?: 'temperature' | 'currency' }
@@ -43,7 +43,12 @@ export default function App() {
   const conversionText=`${formatNumber(value,decimals)} ${from.short} = ${formatNumber(result,decimals)} ${to.short}`
   const record=()=>{if(!Number.isFinite(result))return;setHistory(h=>[{id:crypto.randomUUID(),text:`${category.name}: ${conversionText}`,date:new Date().toISOString(),favorite:false},...h].slice(0,100))}
   const copy=async(text:string)=>{try{await navigator.clipboard.writeText(text);setNotice('Copiado al portapapeles')}catch{setNotice('No se pudo copiar')}}
-  const share=async(text:string)=>{if(navigator.share){try{await navigator.share({text})}catch{}}else copy(text)}
+  const shareToWhatsApp=()=>{
+    const conversion=`${formatNumber(value,decimals)} ${from.name} (${from.short}) = ${formatNumber(result,decimals)} ${to.name} (${to.short}).`
+    const currencyNote=category.special==='currency'?'\n\nEl tipo de cambio es manual y puede no ser la cotización actual.':''
+    const message=`¡Hola! Te comparto una conversión de ConvertiFácil:\n\nEl resultado es ${conversion}${currencyNote}\n\nEspero que te sirva.`
+    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`,'_blank','noopener,noreferrer')
+  }
   const swap=()=>{setFromId(to.id);setToId(from.id)}
   const toggleFavorite=(id:string)=>setHistory(h=>h.map(x=>x.id===id?{...x,favorite:!x.favorite}:x))
   const toolResult=useMemo(()=>{const n=numeric(amount),p=numeric(percent); if(tool==='iva')return `IVA (${p}%): ${money(n*p/100)} · Total: ${money(n*(1+p/100))}`;if(tool==='descuento')return `Ahorras ${money(n*p/100)} · Pagas ${money(n*(1-p/100))}`;if(tool==='propina')return `Propina: ${money(n*p/100)} · Total: ${money(n*(1+p/100))}`;if(tool==='porcentaje')return `${p}% de ${money(n)} = ${money(n*p/100)}`;const x=numeric(quantityX),y=numeric(quantityY),z=numeric(quantityZ);return x?`${formatNumber(y*z/x,decimals)} (si ${formatNumber(x,decimals)} → ${formatNumber(y,decimals)}, entonces ${formatNumber(z,decimals)} → ?)`:'Completa los tres valores para calcular'},[amount,percent,quantityX,quantityY,quantityZ,decimals,tool])
@@ -61,7 +66,7 @@ export default function App() {
           <div className="swap-divider"><span/><button onClick={swap} aria-label="Intercambiar unidades"><ArrowLeftRight size={15}/></button><span/></div>
           <div className="unit-box result-box"><div className="unit-select"><select aria-label="Unidad de destino" value={to.id} onChange={e=>setToId(e.target.value)}>{category.units.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select><ChevronDown size={15}/></div><strong className="result-value">{hasRate?formatNumber(result,decimals):'—'}</strong><span className="unit-short">{to.short}</span></div>
           {category.special==='currency'&&<p className="rate-note"><span className="status-dot"/> {currencyRateInfo(from.id,to.id)} · configura las tasas en ajustes</p>}
-          <div className="converter-actions"><button className="button primary" onClick={record}><Check size={16}/> Guardar en historial</button><button className="button light" onClick={()=>copy(conversionText)}><Copy size={16}/> Copiar</button><button className="icon-button action-share" onClick={()=>share(conversionText)} aria-label="Compartir"><Share2 size={17}/></button></div>
+          <div className="converter-actions"><button className="button primary" onClick={record}><Check size={16}/> Guardar en historial</button><button className="button light" onClick={()=>copy(conversionText)}><Copy size={16}/> Copiar</button><button className="icon-button action-share whatsapp-share" onClick={shareToWhatsApp} aria-label="Compartir por WhatsApp" title="Compartir por WhatsApp" disabled={!hasRate}><MessageCircle size={18}/></button></div>
         </section>
         <div className="section-title"><div><span className="eyebrow">TAMBIÉN TE PUEDE SERVIR</span><h2>Cálculos cotidianos</h2></div><button className="link-button" onClick={()=>setPage('cotidianas')}>Ver todos →</button></div>
         <div className="quick-grid">{[['iva','IVA',Percent],['descuento','Descuento',Sparkles],['propina','Propina',Wallet],['regla','Regla de tres',Calculator]].map(([id,label,Icon])=><button className="quick-card" key={String(id)} onClick={()=>{setTool(String(id));setPage('cotidianas')}}><span className="quick-icon"><Icon size={18}/></span><strong>{String(label)}</strong><span>Calcular ahora <span>↗</span></span></button>)}</div>
